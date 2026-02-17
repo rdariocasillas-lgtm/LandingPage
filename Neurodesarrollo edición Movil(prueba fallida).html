@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f172a">
+    <title>Clínica de Neurodesarrollo - Enero 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary:      #0f172a;
+            --secondary:    #1e293b;
+            --accent:       #06b6d4;
+            --accent-dark:  #0891b2;
+            --success:      #10b981;
+            --warning:      #f59e0b;
+            --purple:       #8b5cf6;
+            --text:         #f8fafc;
+            --text-muted:   #94a3b8;
+            --card-bg:      #1e293b;
+            --border:       #334155;
+            --nav-h:        64px;   /* bottom nav height móvil */
+        }
+
+        html { -webkit-text-size-adjust: 100%; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            /* espacio para bottom nav en móvil */
+            padding-bottom: 0;
+        }
+
+        /* ── FONDO GRID ── */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(6,182,212,.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(6,182,212,.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── CONTAINER ── */
+        .container {
+            position: relative;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem 2rem 2rem;
+            z-index: 1;
+        }
+
+        /* ══════════════════════════════
+           HEADER
+        ══════════════════════════════ */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            animation: fadeInDown .8s ease-out;
+        }
+
+        .header-icon {
+            font-size: 2.5rem;
+            margin-bottom: .5rem;
+            display: block;
+        }
+
+        h1 {
+            font-size: clamp(1.6rem, 5vw, 3.2rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -.02em;
+            line-height: 1.15;
+        }
+
+        .subtitle {
+            font-size: clamp(.78rem, 2vw, 1.05rem);
+            color: var(--text-muted);
+            font-weight: 300;
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: .35rem;
+        }
+
+        /* ══════════════════════════════
+           TABS — DESKTOP / TABLET
+        ══════════════════════════════ */
+        .tabs-top {
+            display: flex;
+            gap: .75rem;
+            margin-bottom: 2rem;
+            background: var(--card-bg);
+            padding: .5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            animation: fadeIn 1s ease-out .2s both;
+        }
+
+        .tab {
+            flex: 1;
+            padding: .9rem 1.2rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: clamp(.82rem, 1.8vw, 1rem);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: .75rem;
+            transition: all .3s ease;
+            font-family: 'Outfit', sans-serif;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tab:hover  { color: var(--accent); background: rgba(6,182,212,.1); }
+        .tab.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(6,182,212,.35);
+        }
+
+        /* ══════════════════════════════
+           BOTTOM NAV — SOLO MÓVIL
+        ══════════════════════════════ */
+        .bottom-nav {
+            display: none;
+        }
+
+        /* ══════════════════════════════
+           TAB CONTENT
+        ══════════════════════════════ */
+        .tab-content { display: none; animation: fadeIn .4s ease-out; }
+        .tab-content.active { display: block; }
+
+        /* ══════════════════════════════
+           KPI GRID
+        ══════════════════════════════ */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 1.25rem;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            transition: transform .4s cubic-bezier(.4,0,.2,1), box-shadow .4s, border-color .3s;
+            animation: fadeInUp .6s ease-out both;
+            cursor: default;
+        }
+
+        .kpi-card:nth-child(1){ animation-delay:.1s }
+        .kpi-card:nth-child(2){ animation-delay:.2s }
+        .kpi-card:nth-child(3){ animation-delay:.3s }
+        .kpi-card:nth-child(4){ animation-delay:.4s }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+            transform: scaleX(0);
+            transition: transform .3s ease;
+            transform-origin: left;
+        }
+
+        .kpi-card:hover::before { transform: scaleX(1); }
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 16px 36px rgba(6,182,212,.2);
+        }
+
+        .kpi-icon {
+            font-size: 1.5rem;
+            margin-bottom: .5rem;
+            display: block;
+        }
+
+        .kpi-label {
+            font-size: .78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: .5rem;
+        }
+
+        .kpi-value {
+            font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+        }
+
+        /* ══════════════════════════════
+           CHART GRID
+        ══════════════════════════════ */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-grid.single { grid-template-columns: 1fr; }
+
+        .chart-card {
+            background: var(--card-bg);
+            padding: 1.75rem;
+            border-radius: 1.25rem;
+            border: 1px solid var(--border);
+            transition: border-color .3s, box-shadow .3s;
+            overflow: hidden;
+            min-width: 0; /* fix flex overflow */
+        }
+
+        .chart-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 8px 28px rgba(6,182,212,.14);
+        }
+
+        .chart-card.full { grid-column: 1 / -1; }
+
+        .chart-title {
+            font-size: clamp(.9rem, 1.8vw, 1.15rem);
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            color: var(--text);
+            line-height: 1.3;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: clamp(200px, 28vw, 340px);
+        }
+
+        /* ══════════════════════════════
+           TABLAS
+        ══════════════════════════════ */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: .75rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 480px;
+        }
+
+        th, td {
+            padding: .8rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: clamp(.75rem, 1.3vw, .9rem);
+            vertical-align: middle;
+        }
+
+        th {
+            background: rgba(6,182,212,.1);
+            color: var(--accent);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: clamp(.65rem, 1vw, .8rem);
+            letter-spacing: .06em;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        tbody tr:hover { background: rgba(6,182,212,.05); }
+        tbody tr:last-child td { border-bottom: none; }
+
+        /* ── CARDS TABLE (móvil) ─ reemplaza tabla en pantallas chicas */
+        .card-list { display: none; }
+
+        .card-item {
+            background: rgba(255,255,255,.03);
+            border: 1px solid var(--border);
+            border-radius: .85rem;
+            padding: 1rem 1.1rem;
+            margin-bottom: .75rem;
+            transition: border-color .2s;
+        }
+
+        .card-item:last-child { margin-bottom: 0; }
+        .card-item:hover { border-color: var(--accent); }
+
+        .card-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: .75rem;
+            margin-bottom: .6rem;
+        }
+
+        .card-item-name {
+            font-weight: 700;
+            font-size: .9rem;
+            color: var(--text);
+            line-height: 1.3;
+        }
+
+        .card-item-body {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: .5rem;
+        }
+
+        .card-stat {
+            text-align: center;
+            background: rgba(6,182,212,.06);
+            border-radius: .5rem;
+            padding: .4rem .3rem;
+        }
+
+        .card-stat-label {
+            font-size: .62rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            display: block;
+        }
+
+        .card-stat-value {
+            font-size: .9rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        /* ══════════════════════════════
+           BADGES
+        ══════════════════════════════ */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: .25rem .6rem;
+            border-radius: .45rem;
+            font-size: .78rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-success { background: rgba(16,185,129,.18); color: var(--success); }
+        .badge-warning { background: rgba(245,158,11,.18);  color: var(--warning); }
+        .badge-info    { background: rgba(6,182,212,.18);   color: var(--accent);  }
+        .badge-purple  { background: rgba(139,92,246,.18);  color: var(--purple);  }
+
+        /* ══════════════════════════════
+           PROGRESS BAR
+        ══════════════════════════════ */
+        .progress-bar {
+            width: 100%;
+            height: 7px;
+            background: rgba(51,65,85,.6);
+            border-radius: 4px;
+            overflow: hidden;
+            min-width: 50px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+            border-radius: 4px;
+            transition: width .7s ease;
+        }
+
+        /* ══════════════════════════════
+           FILTROS
+        ══════════════════════════════ */
+        .filters-wrap {
+            display: flex;
+            gap: .6rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.25rem;
+        }
+
+        .filter-btn {
+            padding: .5rem 1rem;
+            background: var(--secondary);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: clamp(.75rem, 1.4vw, .88rem);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: .5rem;
+            transition: all .25s ease;
+            font-family: 'Outfit', sans-serif;
+            white-space: nowrap;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            min-height: 40px;
+        }
+
+        .filter-btn:hover  { color: var(--accent); border-color: var(--accent); background: rgba(6,182,212,.1); }
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 3px 10px rgba(6,182,212,.3);
+        }
+
+        /* ══════════════════════════════
+           ANIMACIONES
+        ══════════════════════════════ */
+        @keyframes fadeIn    { from{opacity:0}            to{opacity:1} }
+        @keyframes fadeInDown{ from{opacity:0;transform:translateY(-24px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes fadeInUp  { from{opacity:0;transform:translateY(24px)}  to{opacity:1;transform:translateY(0)} }
+
+        /* ══════════════════════════════════════════════
+           ★ RESPONSIVE — TABLET  (≤ 1024px)
+        ══════════════════════════════════════════════ */
+        @media (max-width: 1024px) {
+            .container { padding: 1.5rem; }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container { height: clamp(220px, 35vw, 320px); }
+
+            .chart-card.full { grid-column: 1; }
+        }
+
+        /* ══════════════════════════════════════════════
+           ★ RESPONSIVE — MÓVIL  (≤ 768px)
+        ══════════════════════════════════════════════ */
+        @media (max-width: 768px) {
+
+            /* Ocultar tabs superiores, mostrar bottom nav */
+            .tabs-top { display: none; }
+
+            .bottom-nav {
+                display: flex;
+                position: fixed;
+                bottom: 0; left: 0; right: 0;
+                height: var(--nav-h);
+                background: rgba(15,23,42,.95);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                border-top: 1px solid var(--border);
+                z-index: 1000;
+                padding: 0 .5rem;
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+
+            .bottom-nav-btn {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: .2rem;
+                background: transparent;
+                border: none;
+                color: var(--text-muted);
+                font-family: 'Outfit', sans-serif;
+                font-size: .65rem;
+                font-weight: 600;
+                cursor: pointer;
+                border-radius: .75rem;
+                transition: color .2s, background .2s;
+                touch-action: manipulation;
+                -webkit-tap-highlight-color: transparent;
+                min-height: 48px;
+                padding: .5rem;
+            }
+
+            .bottom-nav-btn .nav-icon { font-size: 1.4rem; line-height: 1; }
+            .bottom-nav-btn .nav-label { text-transform: uppercase; letter-spacing: .04em; }
+
+            .bottom-nav-btn.active {
+                color: var(--accent);
+                background: rgba(6,182,212,.1);
+            }
+
+            .bottom-nav-btn.active .nav-icon { filter: drop-shadow(0 0 6px rgba(6,182,212,.6)); }
+
+            /* Cuerpo con padding para bottom nav */
+            body { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
+
+            .container { padding: 1rem 1rem 1.25rem; }
+
+            header { margin-bottom: 1.5rem; }
+
+            .header-icon { font-size: 2rem; }
+
+            h1 { font-size: 1.6rem; }
+
+            /* KPIs: 2 columnas compactas */
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: .75rem;
+                margin-bottom: 1.25rem;
+            }
+
+            .kpi-card { padding: 1rem 1.1rem; border-radius: 1rem; }
+            .kpi-icon { font-size: 1.2rem; margin-bottom: .25rem; }
+            .kpi-value { font-size: 1.8rem; }
+            .kpi-label { font-size: .72rem; }
+
+            /* Gráficos */
+            .chart-grid { gap: .85rem; margin-bottom: 1.1rem; }
+            .chart-card { padding: 1.1rem; border-radius: 1rem; }
+            .chart-title { font-size: .9rem; margin-bottom: 1rem; }
+            .chart-container { height: 210px; }
+
+            /* Tablas → ocultar, mostrar cards */
+            .table-wrapper { display: none; }
+            .card-list { display: block; }
+
+            /* Filtros */
+            .filters-wrap {
+                gap: .45rem;
+                margin-bottom: 1rem;
+            }
+
+            .filter-btn {
+                font-size: .75rem;
+                padding: .45rem .85rem;
+                min-height: 38px;
+            }
+        }
+
+        /* ══════════════════════════════════════════════
+           ★ RESPONSIVE — MÓVIL PEQUEÑO  (≤ 480px)
+        ══════════════════════════════════════════════ */
+        @media (max-width: 480px) {
+            .container { padding: .85rem .85rem 1rem; }
+
+            h1 { font-size: 1.35rem; }
+
+            .kpi-grid { gap: .6rem; }
+
+            .kpi-card { padding: .85rem .9rem; }
+            .kpi-value { font-size: 1.55rem; }
+            .kpi-label { font-size: .68rem; }
+
+            .chart-container { height: 185px; }
+            .chart-card { padding: .9rem; }
+            .chart-title { font-size: .82rem; margin-bottom: .85rem; }
+
+            .card-item { padding: .85rem .95rem; }
+            .card-item-name { font-size: .82rem; }
+            .card-stat-value { font-size: .82rem; }
+        }
+
+        /* ══════════════════════════════════════════════
+           LANDSCAPE MÓVIL
+        ══════════════════════════════════════════════ */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+            .chart-container { height: 180px; }
+            body { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+            .bottom-nav { height: 56px; }
+            :root { --nav-h: 56px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+
+    <!-- ══ BOTTOM NAV (visible solo en móvil) ══ -->
+    <nav class="bottom-nav" id="bottomNav">
+        <button class="bottom-nav-btn active" onclick="switchTab('general', this, true)" id="bnav-general">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">General</span>
+        </button>
+        <button class="bottom-nav-btn" onclick="switchTab('medicos', this, true)" id="bnav-medicos">
+            <span class="nav-icon">👨‍⚕️</span>
+            <span class="nav-label">Médicos</span>
+        </button>
+        <button class="bottom-nav-btn" onclick="switchTab('diagnosticos', this, true)" id="bnav-diagnosticos">
+            <span class="nav-icon">🔬</span>
+            <span class="nav-label">Diagnóst.</span>
+        </button>
+    </nav>
+
+    <div class="container">
+        <header>
+            <span class="header-icon">🧠</span>
+            <h1>Clínica de Neurodesarrollo</h1>
+            <p class="subtitle">Enero 2026 · Dashboard de Análisis</p>
+        </header>
+
+        <!-- ══ TABS SUPERIORES (tablet / desktop) ══ -->
+        <div class="tabs-top">
+            <button class="tab active" onclick="switchTab('general', this)">📊 General</button>
+            <button class="tab" onclick="switchTab('medicos', this)">👨‍⚕️ Médicos</button>
+            <button class="tab" onclick="switchTab('diagnosticos', this)">🔬 Diagnósticos</button>
+        </div>
+
+        <!-- ════════════════════════
+             TAB: GENERAL
+        ════════════════════════ -->
+        <div id="tab-general" class="tab-content active">
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <span class="kpi-icon">📋</span>
+                    <div class="kpi-label">Total Consultas</div>
+                    <div class="kpi-value" id="kpi-consultas">-</div>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-icon">👦</span>
+                    <div class="kpi-label">Pacientes Masculinos</div>
+                    <div class="kpi-value" id="kpi-pacientes-masculinos">-</div>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-icon">👧</span>
+                    <div class="kpi-label">Pacientes Femeninos</div>
+                    <div class="kpi-value" id="kpi-pacientes-femeninos">-</div>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-icon">🩺</span>
+                    <div class="kpi-label">Médicos Activos</div>
+                    <div class="kpi-value" id="kpi-medicos">-</div>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <h3 class="chart-title">Pacientes Únicos por Mes (por Sexo)</h3>
+                    <div class="chart-container"><canvas id="chartSexo"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">Distribución por Grupo de Edad</h3>
+                    <div class="chart-container"><canvas id="chartEdadGrupo"></canvas></div>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <h3 class="chart-title">Consultas por Ubicación</h3>
+                    <div class="chart-container"><canvas id="chartUbicacion"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">Consultas por Mes</h3>
+                    <div class="chart-container"><canvas id="chartConsultasMes"></canvas></div>
+                </div>
+            </div>
+
+            <div class="chart-grid single">
+                <div class="chart-card full">
+                    <h3 class="chart-title">Distribución Detallada por Edad (0–17 años)</h3>
+                    <div class="chart-container"><canvas id="chartEdadDetalle"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════
+             TAB: MÉDICOS
+        ════════════════════════ -->
+        <div id="tab-medicos" class="tab-content">
+
+            <div class="chart-grid single">
+                <div class="chart-card full">
+                    <h3 class="chart-title">Top 10 Médicos por Número de Consultas</h3>
+                    <div class="chart-container"><canvas id="chartMedicos"></canvas></div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3 class="chart-title">Detalle de Médicos</h3>
+
+                <div class="filters-wrap">
+                    <button class="filter-btn active" onclick="filtrarMedicos('Todos')"         id="filter-todos">Todos</button>
+                    <button class="filter-btn"        onclick="filtrarMedicos('Psicólogo')"     id="filter-psicologo">Psicólogo</button>
+                    <button class="filter-btn"        onclick="filtrarMedicos('Fisioterapia')"  id="filter-fisioterapia">Fisioterapia</button>
+                </div>
+
+                <!-- Tabla (tablet / desktop) -->
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Médico</th>
+                                <th>Especialidad</th>
+                                <th>Consultas</th>
+                                <th>Pacientes</th>
+                                <th>% Productividad</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableMedicosBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Cards (móvil) -->
+                <div class="card-list" id="cardMedicosList"></div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════
+             TAB: DIAGNÓSTICOS
+        ════════════════════════ -->
+        <div id="tab-diagnosticos" class="tab-content">
+
+            <div class="chart-grid single">
+                <div class="chart-card full">
+                    <h3 class="chart-title">Top 15 Diagnósticos Más Frecuentes</h3>
+                    <div class="chart-container"><canvas id="chartDiagnosticos"></canvas></div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3 class="chart-title">Detalle de Diagnósticos</h3>
+
+                <!-- Tabla (tablet / desktop) -->
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Diagnóstico</th>
+                                <th>Frecuencia</th>
+                                <th>% del Total</th>
+                                <th>Distribución</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableDiagnosticosBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Cards (móvil) -->
+                <div class="card-list" id="cardDiagList"></div>
+            </div>
+        </div>
+
+    </div><!-- /container -->
+
+    <script>
+    // ══════════════════════════════════════
+    //  DATOS
+    // ══════════════════════════════════════
+    const D = {
+        kpis: { total_consultas:7046, total_pacientes:964, total_medicos:22 },
+        pacientes_por_sexo: { Masculino:658, Femenino:308 },
+        pacientes_mes_sexo: {
+            meses: ["Feb'25","Mar'25","Abr'25","May'25","Jun'25","Jul'25",
+                    "Ago'25","Sep'25","Oct'25","Nov'25","Dic'25","Ene'26"],
+            masculinos: [11,60,108,129,159,171,168,203,253,249,208,247],
+            femeninos:  [8, 27, 56, 70, 76, 84, 85, 88,120,117,103,119]
+        },
+        consultas_por_mes: {
+            "Feb'25":32,"Mar'25":248,"Abr'25":425,"May'25":453,
+            "Jun'25":556,"Jul'25":638,"Ago'25":631,"Sep'25":620,
+            "Oct'25":933,"Nov'25":932,"Dic'25":644,"Ene'26":934
+        },
+        consultas_por_ubicacion: { "HERMOSILLO":6825, "NOGALES":221 },
+        distribucion_edad_grupo: {
+            "0-11 Meses":11,"1 Año":51,"2-4 Años":1180,
+            "5-9 Años":3051,"10-14 Años":2039,"15-18 Años":714
+        },
+        distribucion_edad: {
+            "0":11,"1":51,"2":169,"3":387,"4":624,
+            "5":742,"6":706,"7":556,"8":551,"9":496,
+            "10":521,"11":468,"12":353,"13":337,"14":360,
+            "15":335,"16":239,"17":140
+        },
+        top_diagnosticos: {
+            "Otros sínt. func. cognoscitiva y conciencia":3081,
+            "Trastorno hipercinético de la conducta":868,
+            "Autismo en la niñez":795,
+            "Otros sínt. func. cognoscitiva (var.)":518,
+            "Autismo en la niñez (var.)":296,
+            "Hiperactividad":227,
+            "Otros sínt. func. cognoscitiva no especificados":222,
+            "Trastorno hipercinético conducta (var.)":131,
+            "Otros sínt. func. cognoscitiva no esp. (var.)":95,
+            "Trastorno desarrollo habilidades escolares":89,
+            "Trastorno desarrollo habla y lenguaje":82,
+            "Consulta, no especificada":78,
+            "Trastorno hipercinético, no especificado":61,
+            "Retraso mental leve":51,
+            "Retardo del desarrollo":47
+        },
+        medicos_detalle: {
+            "Tapia Felix Ana Paula":                  {Especialidad:"Psicólogo",   registros:779, pacientes:131, refinter:22},
+            "Escalante Sedano Abraham":               {Especialidad:"Psicólogo",   registros:756, pacientes:117, refinter:14},
+            "Romo Villegas Julisa Elizabeth":         {Especialidad:"Psicólogo",   registros:655, pacientes:581, refinter:5},
+            "Calles Rodriguez Alejandra":             {Especialidad:"Psicólogo",   registros:650, pacientes:123, refinter:3},
+            "Aispuro Beltran Jose Homero":            {Especialidad:"Psicólogo",   registros:644, pacientes:96,  refinter:15},
+            "Robles Villalba Ana Fernanda":           {Especialidad:"Psicólogo",   registros:591, pacientes:80,  refinter:5},
+            "Cinco Dummer Ricardo":                   {Especialidad:"Psicólogo",   registros:497, pacientes:149, refinter:59},
+            "Gonzalez Ramirez Angela Paola":          {Especialidad:"Psicólogo",   registros:492, pacientes:30,  refinter:1},
+            "Perez Nubes Soledad":                    {Especialidad:"Psicólogo",   registros:441, pacientes:74,  refinter:4},
+            "Montaño Pestaño Karol Valeria":          {Especialidad:"Fisioterapia",registros:327, pacientes:43,  refinter:0},
+            "Paz Cordova Ana Ivette":                 {Especialidad:"Psicólogo",   registros:297, pacientes:28,  refinter:0},
+            "Figueroa Villalobos Laisha Leonela":     {Especialidad:"Psicólogo",   registros:284, pacientes:112, refinter:7},
+            "Valenzuela Renteria Benjamin Alejandro": {Especialidad:"Psicólogo",   registros:191, pacientes:28,  refinter:3},
+            "Nuñez Salazar Maria Fernanda":           {Especialidad:"Psicólogo",   registros:167, pacientes:21,  refinter:0},
+            "Aispuro Beltran Jose Homero (var.)":     {Especialidad:"Psicólogo",   registros:96,  pacientes:15,  refinter:1},
+            "Sanchez Olivarria Silvana":              {Especialidad:"Psicólogo",   registros:68,  pacientes:41,  refinter:1},
+            "Calles Rodriguez Alejandra (var.)":      {Especialidad:"Psicólogo",   registros:54,  pacientes:16,  refinter:1},
+            "Perez Nubes Soledad (var.)":             {Especialidad:"Psicólogo",   registros:24,  pacientes:6,   refinter:0},
+            "Favela Moraga Alba Liliana":             {Especialidad:"Psicólogo",   registros:21,  pacientes:4,   refinter:0},
+            "Valenzuela Renteria Benjamin (var.)":    {Especialidad:"Psicólogo",   registros:9,   pacientes:3,   refinter:0},
+            "Sanchez Olavarria Silvana (var.)":       {Especialidad:"Psicólogo",   registros:2,   pacientes:2,   refinter:0},
+            "Fernandez Padilla Ruth Elien":           {Especialidad:"SIN ESP.",    registros:1,   pacientes:1,   refinter:0}
+        }
+    };
+
+    // ══════════════════════════════════════
+    //  SWITCH TAB
+    // ══════════════════════════════════════
+    function switchTab(name, btn, isMobile = false) {
+        // contenidos
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.getElementById('tab-' + name).classList.add('active');
+
+        if (isMobile) {
+            // actualizar bottom nav
+            document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        } else {
+            // actualizar tabs top
+            document.querySelectorAll('.tabs-top .tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            // también sincronizar bottom nav si existe
+            const bnav = document.getElementById('bnav-' + name);
+            if (bnav) {
+                document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.remove('active'));
+                bnav.classList.add('active');
+            }
+        }
+
+        // scroll al top suavemente en móvil
+        if (window.innerWidth <= 768) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    // ══════════════════════════════════════
+    //  KPIs
+    // ══════════════════════════════════════
+    function updateKPIs() {
+        document.getElementById('kpi-consultas').textContent           = D.kpis.total_consultas.toLocaleString();
+        document.getElementById('kpi-pacientes-masculinos').textContent = D.pacientes_por_sexo.Masculino.toLocaleString();
+        document.getElementById('kpi-pacientes-femeninos').textContent  = D.pacientes_por_sexo.Femenino.toLocaleString();
+        document.getElementById('kpi-medicos').textContent              = D.kpis.total_medicos;
+    }
+
+    // ══════════════════════════════════════
+    //  GRÁFICOS
+    // ══════════════════════════════════════
+    function isMobile() { return window.innerWidth <= 768; }
+
+    function chartDefaults() {
+        Chart.defaults.color        = '#94a3b8';
+        Chart.defaults.borderColor  = '#334155';
+        Chart.defaults.font.family  = "'Outfit', sans-serif";
+        Chart.defaults.font.size    = isMobile() ? 10 : 12;
+    }
+
+    function mobileTicks() {
+        return isMobile()
+            ? { maxRotation:30, minRotation:0, font:{size:9} }
+            : { maxRotation:45, minRotation:30, font:{size:11} };
+    }
+
+    function createCharts() {
+        chartDefaults();
+
+        // 1 — Pacientes por sexo / mes
+        new Chart(document.getElementById('chartSexo'), {
+            type: 'bar',
+            data: {
+                labels: D.pacientes_mes_sexo.meses,
+                datasets: [
+                    { label:'Masculino', data:D.pacientes_mes_sexo.masculinos,
+                      backgroundColor:'rgba(6,182,212,.8)', borderRadius:5 },
+                    { label:'Femenino',  data:D.pacientes_mes_sexo.femeninos,
+                      backgroundColor:'rgba(139,92,246,.8)', borderRadius:5 }
+                ]
+            },
+            options: {
+                responsive:true, maintainAspectRatio:false,
+                plugins: {
+                    legend: { position:'top', labels:{padding:12, font:{size:isMobile()?9:11}} },
+                    tooltip: { callbacks:{ label:c => c.dataset.label+': '+c.parsed.y+' pac.' } }
+                },
+                scales: {
+                    y: { beginAtZero:true, grid:{color:'rgba(51,65,85,.3)'} },
+                    x: { grid:{display:false}, ticks:mobileTicks() }
+                }
+            }
+        });
+
+        // 2 — Grupo de edad
+        new Chart(document.getElementById('chartEdadGrupo'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(D.distribucion_edad_grupo),
+                datasets: [{ label:'Consultas', data:Object.values(D.distribucion_edad_grupo),
+                    backgroundColor:'rgba(16,185,129,.8)', borderRadius:7 }]
+            },
+            options: {
+                responsive:true, maintainAspectRatio:false,
+                plugins:{ legend:{display:false} },
+                scales: {
+                    y:{ beginAtZero:true, grid:{color:'rgba(51,65,85,.3)'} },
+                    x:{ grid:{display:false}, ticks:{ font:{size:isMobile()?9:11} } }
+                }
+            }
+        });
+
+        // 3 — Ubicación (doughnut)
+        new Chart(document.getElementById('chartUbicacion'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(D.consultas_por_ubicacion),
+                datasets:[{ data:Object.values(D.consultas_por_ubicacion),
+                    backgroundColor:['rgba(6,182,212,.85)','rgba(245,158,11,.85)'],
+                    borderWidth:0, borderRadius:4 }]
+            },
+            options: {
+                responsive:true, maintainAspectRatio:false, cutout:'65%',
+                plugins: {
+                    legend:{ position:'bottom', labels:{padding:16, font:{size:isMobile()?10:13, weight:'600'}, color:'#f8fafc'} },
+                    tooltip:{ callbacks:{ label:c => {
+                        const tot=c.dataset.data.reduce((a,b)=>a+b,0);
+                        return c.label+': '+c.parsed.toLocaleString()+' ('+((c.parsed/tot)*100).toFixed(1)+'%)';
+                    }}}
+                }
+            }
+        });
+
+        // 4 — Consultas por mes (línea)
+        new Chart(document.getElementById('chartConsultasMes'), {
+            type: 'line',
+            data: {
+                labels: Object.keys(D.consultas_por_mes),
+                datasets:[{ label:'Consultas', data:Object.values(D.consultas_por_mes),
+                    borderColor:'rgba(139,92,246,1)', backgroundColor:'rgba(139,92,246,.18)',
+                    borderWidth:3, fill:true, tension:.4,
+                    pointRadius:isMobile()?3:5, pointHoverRadius:isMobile()?5:7,
+                    pointBackgroundColor:'rgba(139,92,246,1)',
+                    pointBorderColor:'#fff', pointBorderWidth:2 }]
+            },
+            options: {
+                responsive:true, maintainAspectRatio:false,
+                plugins:{ legend:{display:false},
+                    tooltip:{callbacks:{label:c=>'Consultas: '+c.parsed.y.toLocaleString()}} },
+                scales:{
+                    y:{ beginAtZero:true, grid:{color:'rgba(51,65,85,.3)'}, ticks:{callback:v=>v>=1000?v/1000+'k':v} },
+                    x:{ grid:{display:false}, ticks:mobileTicks() }
+                }
+            }
+        });
+
+        // 5 — Distribución edad (línea)
+        new Chart(document.getElementById('chartEdadDetalle'), {
+            type: 'line',
+            data: {
+                labels: Object.keys(D.distribucion_edad).map(k => k+' a'),
+                datasets:[{ label:'Consultas', data:Object.values(D.distribucion_edad),
+                    borderColor:'rgba(6,182,212,1)', backgroundColor:'rgba(6,182,212,.18)',
+                    borderWidth:3, fill:true, tension:.4,
+                    pointRadius:isMobile()?3:4, pointHoverRadius:isMobile()?5:6,
+                    pointBackgroundColor:'rgba(6,182,212,1)' }]
+            },
+            options: {
+                responsive:true, maintainAspectRatio:false,
+                plugins:{ legend:{display:false} },
+                scales:{
+                    y:{ beginAtZero:true, grid:{color:'rgba(51,65,85,.3)'} },
+                    x:{ grid:{display:false}, ticks:{ font:{size:isMobile()?9:11} } }
+                }
+            }
+        });
+
+        // 6 — Top médicos (horizontal)
+        const topM = Object.keys(D.medicos_detalle).slice(0, isMobile()?7:10);
+        new Chart(document.getElementById('chartMedicos'), {
+            type: 'bar',
+            data: {
+                labels: topM.map(n => isMobile() ? n.split(' ').slice(0,2).join(' ') : n),
+                datasets:[{ label:'Consultas',
+                    data:topM.map(m=>D.medicos_detalle[m].registros),
+                    backgroundColor:'rgba(6,182,212,.8)', borderRadius:6 }]
+            },
+            options: {
+                indexAxis:'y', responsive:true, maintainAspectRatio:false,
+                plugins:{ legend:{display:false} },
+                scales:{
+                    x:{ beginAtZero:true, grid:{color:'rgba(51,65,85,.3)'}, ticks:{callback:v=>v>=1000?v/1000+'k':v} },
+                    y:{ grid:{display:false}, ticks:{font:{size:isMobile()?9:11}} }
+                }
+            }
+        });
+
+        // 7 — Top diagnósticos (horizontal)
+        const trimLen = isMobile() ? 35 : 55;
+        new Chart(document.getElementById('chartDiagnosticos'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(D.top_diagnosticos).map(l => l.length>trimLen?l.slice(0,trimLen)+'…':l),
+                datasets:[{ label:'Frecuencia', data:Object.values(D.top_diagnosticos),
+                    backgroundColor:'rgba(139,92,246,.8)', borderRadius:6 }]
+            },
+            options: {
+                indexAxis:'y', responsive:true, maintainAspectRatio:false,
+                plugins:{ legend:{display:false} },
+                scales:{
+                    x:{ beginAtZero:true, grid:{color:'rgba(51,65,85,.3)'} },
+                    y:{ grid:{display:false}, ticks:{font:{size:isMobile()?8:10}} }
+                }
+            }
+        });
+    }
+
+    // ══════════════════════════════════════
+    //  TABLAS + CARDS
+    // ══════════════════════════════════════
+    function fillTables() {
+        renderMedicosTable('Todos');
+
+        // Diagnósticos — tabla
+        const tbody = document.getElementById('tableDiagnosticosBody');
+        // Diagnósticos — cards
+        const cardDiag = document.getElementById('cardDiagList');
+        let idx = 1;
+
+        Object.entries(D.top_diagnosticos).forEach(([dx, freq]) => {
+            const pct = (freq / D.kpis.total_consultas * 100).toFixed(1);
+
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${idx}</strong></td>
+                    <td>${dx}</td>
+                    <td><span class="badge badge-info">${freq.toLocaleString()}</span></td>
+                    <td>${pct}%</td>
+                    <td><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></td>
+                </tr>`;
+
+            cardDiag.innerHTML += `
+                <div class="card-item">
+                    <div class="card-item-header">
+                        <span class="card-item-name">${idx}. ${dx}</span>
+                        <span class="badge badge-purple">${pct}%</span>
+                    </div>
+                    <div class="card-item-body">
+                        <div class="card-stat">
+                            <span class="card-stat-label">Frecuencia</span>
+                            <span class="card-stat-value">${freq.toLocaleString()}</span>
+                        </div>
+                        <div class="card-stat" style="grid-column:2/4">
+                            <span class="card-stat-label">Distribución</span>
+                            <div class="progress-bar" style="margin:4px auto 0;height:6px">
+                                <div class="progress-fill" style="width:${pct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            idx++;
+        });
+    }
+
+    function renderMedicosTable(filtro) {
+        const tbody  = document.getElementById('tableMedicosBody');
+        const cards  = document.getElementById('cardMedicosList');
+        tbody.innerHTML = '';
+        cards.innerHTML = '';
+
+        Object.entries(D.medicos_detalle).forEach(([nombre, d]) => {
+            if (filtro !== 'Todos' && d.Especialidad !== filtro) return;
+            const prod = (d.registros / D.kpis.total_consultas * 100).toFixed(1);
+            const cls  = parseFloat(prod) > 5 ? 'badge-success' : 'badge-warning';
+
+            // fila tabla
+            tbody.innerHTML += `
+                <tr>
+                    <td>${nombre}</td>
+                    <td>${d.Especialidad}</td>
+                    <td><span class="badge badge-info">${d.registros.toLocaleString()}</span></td>
+                    <td>${d.pacientes}</td>
+                    <td><span class="badge ${cls}">${prod}%</span></td>
+                </tr>`;
+
+            // card móvil
+            cards.innerHTML += `
+                <div class="card-item">
+                    <div class="card-item-header">
+                        <span class="card-item-name">${nombre}</span>
+                        <span class="badge ${cls}">${prod}%</span>
+                    </div>
+                    <div class="card-item-body">
+                        <div class="card-stat">
+                            <span class="card-stat-label">Especialidad</span>
+                            <span class="card-stat-value" style="font-size:.72rem">${d.Especialidad}</span>
+                        </div>
+                        <div class="card-stat">
+                            <span class="card-stat-label">Consultas</span>
+                            <span class="card-stat-value">${d.registros.toLocaleString()}</span>
+                        </div>
+                        <div class="card-stat">
+                            <span class="card-stat-label">Pacientes</span>
+                            <span class="card-stat-value">${d.pacientes}</span>
+                        </div>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function filtrarMedicos(esp) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        const map = { 'Todos':'filter-todos', 'Psicólogo':'filter-psicologo', 'Fisioterapia':'filter-fisioterapia' };
+        const el = document.getElementById(map[esp]);
+        if (el) el.classList.add('active');
+        renderMedicosTable(esp);
+    }
+
+    // ══════════════════════════════════════
+    //  INIT
+    // ══════════════════════════════════════
+    document.addEventListener('DOMContentLoaded', () => {
+        updateKPIs();
+        createCharts();
+        fillTables();
+    });
+    </script>
+</body>
+</html>
